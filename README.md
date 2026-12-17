@@ -1,6 +1,9 @@
-# Sanad
+# Sanad – RAG-Demo
 *Sanad* (arabisch سند) bedeutet „Unterstützung“.
-PDFs hochladen und mit Quellenangaben befragen.
+
+Eine Demo für Retrieval-Augmented Generation (RAG): PDFs hochladen und mit Quellenangaben befragen.
+Das Sprachmodell ist angewiesen, nur aus den gefundenen Textstellen der hochgeladenen Dokumente zu antworten.
+
 FastAPI, Qdrant (Hybrid-Suche), bge-m3 + Reranker (Cloudflare), gpt-oss (Groq), Render.
 
 ## Lokal starten
