@@ -1,16 +1,27 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sanad</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232a7f78'/%3E%3Crect x='5' y='7' width='14' height='11' rx='3' fill='none' stroke='white' stroke-width='1.8'/%3E%3Cpath d='M12 4v3' stroke='white' stroke-width='1.8'/%3E%3Ccircle cx='9.5' cy='12' r='1.3' fill='white'/%3E%3Ccircle cx='14.5' cy='12' r='1.3' fill='white'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light dark;--accent:#2a7f78;--accent-h:#22665f;--bg:#f5f7f7;--card:#fff;--muted:#667;--border:#dde3e3;--bubble:#e8f3f2}
-@media(prefers-color-scheme:dark){:root{--bg:#121616;--card:#1b2121;--muted:#9aa;--border:#2c3535;--bubble:#1f3634}}
+:root{color-scheme:light dark;--accent:#2a7f78;--accent-h:#22665f;--bg:#f5f7f7;--card:#fff;--muted:#667;--border:#dde3e3;--bubble:#e8f3f2;--glow1:#3fb0a555;--glow2:#6a5acd45;--grid:#2a7f7812}
+@media(prefers-color-scheme:dark){:root{--bg:#121616;--card:#1b2121;--muted:#9aa;--border:#2c3535;--bubble:#1f3634;--glow1:#3fb0a540;--glow2:#6a5acd50;--grid:#3fb0a510}}
 *{box-sizing:border-box}
 body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;filter:blur(40px);
+ background:radial-gradient(circle at 20% 25%,var(--glow1),transparent 35%),radial-gradient(circle at 80% 70%,var(--glow2),transparent 40%),
+ radial-gradient(circle at 60% 15%,#00c8ff25,transparent 30%),radial-gradient(circle at 30% 85%,#c04fff20,transparent 35%);
+ animation:aurora 25s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/40px 40px;
+ -webkit-mask:radial-gradient(ellipse at center,#000 20%,transparent 75%);mask:radial-gradient(ellipse at center,#000 20%,transparent 75%)}
+@keyframes aurora{50%{transform:translate(4%,-3%) rotate(8deg) scale(1.1)}to{transform:translate(-3%,4%) rotate(-6deg)}}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
 main{max-width:48rem;margin:2rem auto;padding:0 1rem}
 header{display:flex;align-items:center;gap:.7rem}
-header h1{margin:0;font-size:1.8rem;color:var(--accent)}
+header h1{margin:0;font-size:1.8rem;color:var(--accent);background:linear-gradient(90deg,var(--accent),#3fb0a5,#6a5acd,var(--accent)) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
 .logo{width:2.6rem;height:2.6rem;border-radius:.8rem;background:linear-gradient(135deg,var(--accent),#3fb0a5);color:#fff;display:grid;place-items:center;box-shadow:0 3px 10px #2a7f7840}
 .hint{color:var(--muted);font-size:.92rem}
-.card{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.2rem;margin:1rem 0;box-shadow:0 2px 8px #0000000d}
+.card{background:color-mix(in srgb,var(--card) 75%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:1rem;padding:1.2rem;margin:1rem 0;box-shadow:0 4px 24px #2a7f7815}
 .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 button,.upload{font:inherit;border:0;border-radius:.6rem;padding:.55rem 1rem;cursor:pointer;background:var(--accent);color:#fff;transition:background .15s}
 button:hover,.upload:hover{background:var(--accent-h)}
@@ -31,11 +42,28 @@ details p{white-space:pre-wrap;color:var(--muted)}
 #q{flex:1;font:inherit;padding:.7rem 1rem;border:1px solid var(--border);border-radius:.6rem;background:var(--card)}
 #q:focus{outline:2px solid var(--accent);border-color:transparent}
 #examples{display:flex;flex-wrap:wrap;gap:.5rem}
+#login{display:flex;flex-direction:column;gap:.6rem;max-width:24rem}
+#login input{font:inherit;padding:.6rem .9rem;border:1px solid var(--border);border-radius:.6rem;background:var(--card)}
+#user{margin-left:auto;font-size:.9rem;color:var(--muted)}
+[hidden]{display:none!important}
+footer{margin:3rem 0 1rem;font-size:.85rem;color:var(--muted)}
+footer details{border:0;padding:0}
+footer summary{text-align:center}
+footer a{color:var(--accent)}
 </style>
+<canvas id="bg" aria-hidden="true"></canvas>
 <main>
-<header><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3"/><circle cx="12" cy="2" r=".6" fill="currentColor"/><rect x="4" y="5" width="16" height="13" rx="4"/><circle cx="9" cy="11" r="1.4" fill="currentColor"/><circle cx="15" cy="11" r="1.4" fill="currentColor"/><path d="M9.5 14.5h5"/><path d="M2 10v3M22 10v3"/><path d="M8 18v3h8v-3"/></svg></div><h1>Sanad</h1></header>
+<header><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3"/><circle cx="12" cy="2" r=".6" fill="currentColor"/><rect x="4" y="5" width="16" height="13" rx="4"/><circle cx="9" cy="11" r="1.4" fill="currentColor"/><circle cx="15" cy="11" r="1.4" fill="currentColor"/><path d="M9.5 14.5h5"/><path d="M2 10v3M22 10v3"/><path d="M8 18v3h8v-3"/></svg></div><h1>Sanad</h1><span id="user" hidden><span id="who"></span> <button id="logout" class="ghost">Abmelden</button></span></header>
 <p>Lade PDFs hoch und stelle Fragen dazu.</p>
-<p class="hint">Bitte keine vertraulichen oder persönlichen Dokumente: Texte gehen an externe Dienste und werden nach etwa 1 Stunde gelöscht.</p>
+<section class="card" id="auth" hidden>
+<form id="login"><strong>Anmelden</strong>
+<input id="email" type="email" placeholder="E-Mail" autocomplete="username" required>
+<input id="pw" type="password" placeholder="Passwort (mind. 8 Zeichen)" minlength="8" autocomplete="current-password" required>
+<div class="row"><button value="login">Anmelden</button><button value="register" class="ghost">Registrieren</button></div>
+<p id="authmsg" class="hint" role="status"></p></form>
+</section>
+<div id="app" hidden>
+<p class="hint">Bitte keine vertraulichen oder persönlichen Dokumente: Texte gehen an externe Dienste und werden nach etwa 15 Minuten gelöscht.</p>
 <section class="card">
 <div class="row"><button id="sample" class="ghost">Beispieldokument laden</button>
 <label class="upload">PDFs hochladen<input type="file" id="files" accept="application/pdf" multiple></label></div>
@@ -44,17 +72,72 @@ details p{white-space:pre-wrap;color:var(--muted)}
 <div id="chat"></div>
 <p id="examples"></p>
 <form id="form"><input id="q" placeholder="Deine Frage …" required><button>Fragen</button></form>
+</div>
+<footer><details class="card"><summary>Datenschutz</summary>
+<p><strong>Verantwortlich:</strong> Khaled Alsousou, <a href="mailto:alsousouk@gmail.com">alsousouk@gmail.com</a></p>
+<p>Gespeichert werden E-Mail-Adresse und Passwort-Hash für die Anmeldung. Hochgeladene Texte werden zur Beantwortung an Cloudflare Workers AI (Embeddings), Qdrant (Suche) und Groq (Sprachmodell) übermittelt und nach etwa 15 Minuten gelöscht. Es gibt keine Cookies oder Tracking; der Login-Token liegt nur im lokalen Speicher des Browsers.</p>
+<p>Auskunft oder Löschung des Kontos: einfach per E-Mail melden.</p>
+</details></footer>
 </main>
 <script>
+// Animated neural-network background
+(()=>{
+  const c=document.getElementById("bg"),x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W,H,nodes=[],pulses=[],mouse={x:-1e4,y:-1e4};const D=140;
+  function init(){
+    const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);
+    nodes=Array.from({length:Math.min(110,Math.round(W*H/14000))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.8+1}));
+  }
+  function frame(){
+    x.clearRect(0,0,W,H);
+    for(const n of nodes){n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1}
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i],b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<D){x.strokeStyle=`rgba(63,176,165,${(1-d/D)*.35})`;x.lineWidth=1;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+        if(!still&&Math.random()<.0006&&pulses.length<40)pulses.push({a,b,t:0})}
+    }
+    for(const n of nodes){
+      const d=Math.hypot(n.x-mouse.x,n.y-mouse.y);
+      if(d<D*1.4){x.strokeStyle=`rgba(106,90,205,${(1-d/(D*1.4))*.6})`;x.beginPath();x.moveTo(n.x,n.y);x.lineTo(mouse.x,mouse.y);x.stroke()}
+      x.fillStyle="rgba(63,176,165,.8)";x.beginPath();x.arc(n.x,n.y,n.r,0,7);x.fill();
+    }
+    pulses=pulses.filter(p=>(p.t+=.02)<1);
+    for(const p of pulses){
+      const px=p.a.x+(p.b.x-p.a.x)*p.t,py=p.a.y+(p.b.y-p.a.y)*p.t,g=x.createRadialGradient(px,py,0,px,py,8);
+      g.addColorStop(0,"rgba(0,220,255,.9)");g.addColorStop(1,"rgba(0,220,255,0)");x.fillStyle=g;x.beginPath();x.arc(px,py,8,0,7);x.fill();
+    }
+    if(!still)requestAnimationFrame(frame);
+  }
+  addEventListener("resize",()=>{init();if(still)frame()});
+  addEventListener("pointermove",e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+  addEventListener("pointerleave",()=>{mouse.x=mouse.y=-1e4});
+  init();frame();
+})();
 // Nach dem Render-Deployment die eigene Backend-Adresse eintragen (ohne / am Ende)
 const BACKEND="https://sanad-3ydg.onrender.com/";
 const API=location.hostname.endsWith(".hf.space")?BACKEND:"";
 const $=id=>document.getElementById(id), sid=crypto.randomUUID(), history=[];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+const auth=()=>({Authorization:"Bearer "+(localStorage.token||"")});
+function show(){
+  const ok=!!localStorage.token;
+  $("auth").hidden=ok;$("app").hidden=!ok;$("user").hidden=!ok;$("who").textContent=localStorage.email||"";
+}
+function logout(){localStorage.removeItem("token");localStorage.removeItem("email");show()}
+$("logout").onclick=logout;
+$("login").onsubmit=async e=>{
+  e.preventDefault();
+  const r=await fetch(`${API}/auth/${e.submitter?.value||"login"}`,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({email:$("email").value,password:$("pw").value})}),d=await r.json().catch(()=>({}));
+  if(!r.ok){$("authmsg").textContent=typeof d.detail==="string"?d.detail:"Anmeldung fehlgeschlagen.";return}
+  localStorage.token=d.token;localStorage.email=d.email;$("pw").value="";$("authmsg").textContent="";show();
+};
+show();
 async function upload(files){
   const fd=new FormData();files.forEach(f=>fd.append("files",f));
   $("status").textContent="Verarbeite … (der erste Aufruf kann etwa eine Minute dauern)";
-  const r=await fetch(`${API}/sessions/${sid}/documents`,{method:"POST",body:fd}),d=await r.json().catch(()=>({}));
+  const r=await fetch(`${API}/sessions/${sid}/documents`,{method:"POST",headers:auth(),body:fd}),d=await r.json().catch(()=>({}));
+  if(r.status===401){logout();return false}
   $("status").textContent=r.ok?`Bereit: ${d.pages} Seiten, ${d.chunks} Abschnitte.`:(d.detail||"Upload fehlgeschlagen.");
   return r.ok;
 }
@@ -73,7 +156,8 @@ $("form").onsubmit=async e=>{
   e.preventDefault();const question=$("q").value;$("q").value="";
   const out=el("div","…","msg");$("chat").append(el("div",question,"msg me"),out);
   let answer="",first=true;
-  const r=await fetch(`${API}/sessions/${sid}/chat`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,history:history.slice(-6)})});
+  const r=await fetch(`${API}/sessions/${sid}/chat`,{method:"POST",headers:{"Content-Type":"application/json",...auth()},body:JSON.stringify({question,history:history.slice(-6)})});
+  if(r.status===401){logout();return}
   if(!r.ok){out.textContent=(await r.json().catch(()=>({}))).detail||"Fehler";return}
   const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf="",sources=[];
   for(;;){

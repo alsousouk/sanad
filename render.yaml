@@ -13,3 +13,6 @@ services:
       - {key: CF_API_TOKEN, sync: false}
       - {key: QDRANT_URL, sync: false}
       - {key: QDRANT_API_KEY, sync: false}
+      - {key: SECRET_KEY, generateValue: true}
+      - {key: RESEND_API_KEY, sync: false}
+      - {key: NOTIFY_EMAIL, sync: false}

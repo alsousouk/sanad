@@ -32,6 +32,32 @@ def db():
         _db = q
     return _db
 
+def users():
+    q = db()
+    if not q.collection_exists(c.USERS):
+        q.create_collection(c.USERS, vectors_config={})
+    return q
+
+def user_id(email):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "sanad:" + email))
+
+def get_user(email):
+    res = users().retrieve(c.USERS, ids=[user_id(email)])
+    return res[0].payload if res else None
+
+def add_user(email, pw_hash):
+    users().upsert(c.USERS, [m.PointStruct(id=user_id(email), vector={},
+        payload={"email": email, "pw": pw_hash, "created": time.time()})])
+
+def notify_new_user(email):
+    if not (c.RESEND_KEY and c.NOTIFY_EMAIL):
+        return
+    r = http.post("https://api.resend.com/emails", headers={"Authorization": f"Bearer {c.RESEND_KEY}"},
+        json={"from": "Sanad <onboarding@resend.dev>", "to": [c.NOTIFY_EMAIL],
+              "subject": "Sanad: neuer Nutzer", "text": f"Neue Registrierung: {email}"})
+    if r.is_error:
+        raise RuntimeError(f"Resend {r.status_code}: {r.text}")
+
 def only(session):
     return m.Filter(must=[m.FieldCondition(key="session", match=m.MatchValue(value=session))])
 
