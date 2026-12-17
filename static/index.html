@@ -1,0 +1,55 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sanad</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.55 system-ui,sans-serif;max-width:46rem;margin:auto;padding:1rem}
+button,input{font:inherit;padding:.5rem .8rem}#q{width:70%}.msg{white-space:pre-wrap;margin:1rem 0}.me{font-weight:600}
+details{border-left:3px solid #2a7f78;padding-left:.8rem;margin:.3rem 0}</style>
+<h1>Sanad</h1><p>Lade PDFs hoch und frage sie. Bitte keine vertraulichen oder persönlichen Dokumente: Texte gehen an externe Dienste und werden nach etwa 1 Stunde gelöscht.</p>
+<p><button id="sample">Beispieldokument laden</button> <input type="file" id="files" accept="application/pdf" multiple></p>
+<p id="status" role="status"></p><div id="chat"></div>
+<form id="form"><input id="q" placeholder="Deine Frage" required> <button>Fragen</button></form><p id="examples"></p>
+<script>
+// Nach dem Render-Deployment die eigene Backend-Adresse eintragen (ohne / am Ende)
+const BACKEND="https://sanad.onrender.com";
+const API=location.hostname.endsWith(".hf.space")?BACKEND:"";
+const $=id=>document.getElementById(id), sid=crypto.randomUUID(), history=[];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+async function upload(files){
+  const fd=new FormData();files.forEach(f=>fd.append("files",f));
+  $("status").textContent="Verarbeite … (der erste Aufruf kann etwa eine Minute dauern)";
+  const r=await fetch(`${API}/sessions/${sid}/documents`,{method:"POST",body:fd}),d=await r.json().catch(()=>({}));
+  $("status").textContent=r.ok?`Bereit: ${d.pages} Seiten, ${d.chunks} Abschnitte.`:(d.detail||"Upload fehlgeschlagen.");
+  return r.ok;
+}
+$("status").textContent="Server wird geweckt …";
+fetch(`${API}/health`).then(r=>{if(!r.ok)throw 0;$("status").textContent="Server bereit."})
+  .catch(()=>$("status").textContent="Server nicht erreichbar. Bitte in einer Minute neu laden.");
+window.onunhandledrejection=()=>$("status").textContent="Verbindung fehlgeschlagen. Bitte erneut versuchen.";
+$("files").onchange=e=>upload([...e.target.files]);
+$("sample").onclick=async()=>{
+  const b=await (await fetch("sample.pdf")).blob();
+  if(!await upload([new File([b],"sample.pdf")]))return;
+  $("examples").replaceChildren(...["Wie viele Urlaubstage gibt es?","Wie oft darf man mobil arbeiten?","Gibt es einen Firmenwagen?"].map(t=>{
+    const x=el("button",t);x.onclick=()=>{$("q").value=t;$("form").requestSubmit()};return x}));
+};
+$("form").onsubmit=async e=>{
+  e.preventDefault();const question=$("q").value;$("q").value="";
+  const out=el("div","…","msg");$("chat").append(el("div",question,"msg me"),out);
+  let answer="",first=true;
+  const r=await fetch(`${API}/sessions/${sid}/chat`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,history:history.slice(-6)})});
+  if(!r.ok){out.textContent=(await r.json().catch(()=>({}))).detail||"Fehler";return}
+  const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf="",sources=[];
+  for(;;){
+    const {value,done}=await reader.read();if(done)break;
+    const lines=(buf+value).split("\n");buf=lines.pop();
+    for(const l of lines){const m=JSON.parse(l);
+      if(m.type==="sources")sources=m.sources;
+      if(m.type==="token"){if(first){out.textContent="";first=false}answer+=m.text;out.textContent=answer}
+      if(m.type==="error")out.textContent=m.message;
+      if(m.type==="done"){
+        sources.forEach((s,i)=>{const d=el("details","");d.append(el("summary",`[${i+1}] ${s.file}, Seite ${s.page} (Score ${s.score})`),el("p",s.text));out.after(d)});
+        $("chat").append(el("small",`Unter der Haube: ${m.model}, Suche ${m.retrieval_s}s, LLM ${m.llm_s}s`));
+      }
+    }
+  }
+  history.push({role:"user",content:question},{role:"assistant",content:answer});
+};
+</script></html>

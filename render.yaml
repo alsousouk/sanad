@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sanad
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - {key: ALLOWED_ORIGIN, sync: false}
+      - {key: GROQ_API_KEY, sync: false}
+      - {key: CF_ACCOUNT_ID, sync: false}
+      - {key: CF_API_TOKEN, sync: false}
+      - {key: QDRANT_URL, sync: false}
+      - {key: QDRANT_API_KEY, sync: false}
