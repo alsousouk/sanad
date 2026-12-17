@@ -8,7 +8,7 @@ details{border-left:3px solid #2a7f78;padding-left:.8rem;margin:.3rem 0}</style>
 <form id="form"><input id="q" placeholder="Deine Frage" required> <button>Fragen</button></form><p id="examples"></p>
 <script>
 // Nach dem Render-Deployment die eigene Backend-Adresse eintragen (ohne / am Ende)
-const BACKEND="https://sanad.onrender.com";
+const BACKEND="https://sanad-3ydg.onrender.com/";
 const API=location.hostname.endsWith(".hf.space")?BACKEND:"";
 const $=id=>document.getElementById(id), sid=crypto.randomUUID(), history=[];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
