@@ -7,6 +7,7 @@ def hash_pw(pw):
     return salt.hex() + "$" + hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1).hex()
 
 def check_pw(pw, stored):
+    """Check Password"""
     salt, h = stored.split("$")
     return hmac.compare_digest(hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1).hex(), h)
 
@@ -26,3 +27,4 @@ def read_token(token):
     if not hmac.compare_digest(sig, _sign(f"{uid}.{exp}")) or int(exp) < time.time():
         return None
     return uid
+
