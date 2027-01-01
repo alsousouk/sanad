@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: read
-  models: read
 
 concurrency:
   group: ai-review-${{ github.event.pull_request.number }}
@@ -40,12 +39,16 @@ jobs:
             echo '```'
           } > prompt.txt
 
-      - name: Review with GitHub Models
-        id: ai
-        uses: actions/ai-inference@v1
-        with:
-          model: openai/gpt-4o
-          prompt-file: prompt.txt
+      - name: Review with LLM
+        env:
+          EXPLABS_API_KEY: ${{ secrets.EXPLABS_API_KEY }}
+        run: |
+          set -o pipefail
+          jq -n --rawfile p prompt.txt \
+            '{model: "gpt-6-luna", messages: [{role: "user", content: $p}]}' > request.json
+          curl -sS --fail-with-body https://api.experientiallabs.ai/v1/chat/completions \
+            -H "Authorization: Bearer $EXPLABS_API_KEY" -H "Content-Type: application/json" \
+            -d @request.json | jq -r '.choices[0].message.content' > review.md
 
       - name: Post review comment as app
         env:
@@ -55,6 +58,6 @@ jobs:
           {
             echo "### 🤖 AI review"
             echo
-            cat "${{ steps.ai.outputs.response-file }}"
+            cat review.md
           } > comment.md
           gh pr comment "$PR" --repo "${{ github.repository }}" --body-file comment.md --edit-last --create-if-none
